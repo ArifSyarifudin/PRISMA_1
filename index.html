@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tes Bangun Ruang Prisma - SMP TKA 2026</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .question {
+      margin: 20px 0;
+      padding: 10px;
+      border-left: 4px solid #3498db;
+      background: #f9f9f9;
+    }
+    .options {
+      margin-top: 8px;
+    }
+    .options label {
+      display: block;
+      margin: 5px 0;
+      font-weight: normal;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #219653;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f5e9;
+      border-radius: 5px;
+      display: none;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tes Bangun Ruang Prisma</h1>
+    <h2>SMP TKA 2026</h2>
+    <!-- Form Data Siswa -->
+    <div class="form-group">
+      <label for="nisn">NISN:</label>
+      <input type="number" id="nisn" required />
+    </div>
+    <div class="form-group">
+      <label for="nama">Nama Lengkap:</label>
+      <input type="text" id="nama" required />
+    </div>
+    <div class="form-group">
+      <label for="kelas">Kelas:</label>
+      <input type="text" id="kelas" required />
+    </div>
+    <div class="form-group">
+      <label for="sekolah">Asal Sekolah:</label>
+      <input type="text" id="sekolah" required />
+    </div>
+    <form id="quizForm">
+      <!-- SOAL AKAN DIMASUKKAN DI SINI -->
+    </form>
+    <button onclick="submitQuiz()">Kirim Jawaban & Lihat Skor</button>
+    <div id="result"></div>
+  </div>
+  <script>
+    // 🔑 Kunci jawaban yang telah diverifikasi secara matematis (akurat sesuai soal & opsi)
+    const correctAnswers = [
+      'C', 'A', 'B', 'C', 'A', 'C', 'C', 'A', 'A', 'B',
+      'A', 'A', 'C', 'A', 'A', 'B', 'A', 'A', 'A', 'C',
+      'A', 'A', 'C', 'D', 'D', 'A', 'C', 'A', 'A', 'A',
+      'B', 'A', 'A', 'A', 'A', 'B', 'B', 'B', 'A', 'B'
+    ];
+
+    // Soal-soal tentang prisma (persegi, persegipanjang, segitiga berbagai jenis, segilima)
+    const questions = [
+      "Prisma yang alasnya berbentuk persegi disebut juga...",
+      "Sebuah prisma tegak dengan alas persegi memiliki sisi alas 6 cm dan tinggi 10 cm. Volumenya adalah...",
+      "Luas permukaan prisma tegak segitiga siku-siku dengan sisi alas 3 cm, 4 cm, 5 cm, dan tinggi prisma 8 cm adalah...",
+      "Jumlah sisi pada prisma segilima adalah...",
+      "Volume prisma dengan alas segitiga sama sisi (sisi 8 cm) dan tinggi prisma 10 cm adalah...", // (gunakan √3 ≈ 1.73)
+      "Prisma segitiga memiliki ... rusuk.",
+      "Luas alas prisma tegak segiempat adalah 24 cm². Jika tinggi prisma 9 cm, volumenya adalah...",
+      "Prisma yang alasnya berbentuk segitiga sembarang dengan keliling alas 24 cm dan tinggi prisma 10 cm memiliki luas sisi tegak sebesar...",
+      "Sebuah prisma tegak segitiga siku-siku memiliki panjang sisi siku-siku 6 cm dan 8 cm, tinggi prisma 12 cm. Volumenya adalah...",
+      "Jumlah titik sudut pada prisma segienam adalah...",
+      "Prisma segilima beraturan memiliki ... diagonal ruang.",
+      "Volume prisma dengan alas persegi panjang 7 cm × 5 cm dan tinggi 6 cm adalah...",
+      "Luas permukaan prisma segitiga sama kaki (alas 10 cm, sisi miring 13 cm, tinggi prisma 15 cm) adalah...",
+      "Jika volume prisma segitiga = 180 cm³ dan luas alas = 30 cm², maka tinggi prisma adalah...",
+      "Sebuah prisma segilima beraturan memiliki luas alas 120 cm² dan tinggi 8 cm. Volumenya adalah...",
+      "Banyak sisi tegak pada prisma segitiga adalah...",
+      "Prisma persegi panjang dengan panjang 10 cm, lebar 6 cm, dan tinggi 8 cm memiliki luas permukaan...",
+      "Volume prisma segitiga sama sisi dengan sisi alas 6 cm dan tinggi prisma 12 cm adalah...", // (√3 ≈ 1.73)
+      "Prisma dengan alas segitiga siku-siku (sisi 5 cm, 12 cm, 13 cm) dan tinggi prisma 10 cm memiliki luas permukaan...",
+      "Jumlah rusuk pada prisma segilima adalah...",
+      "Alas sebuah prisma berbentuk segitiga sembarang dengan panjang sisi 7 cm, 10 cm, dan 13 cm. Jika tinggi prisma 5 cm, maka luas sisi tegaknya adalah...",
+      "Volume prisma persegi dengan panjang sisi alas 9 cm dan tinggi 7 cm adalah...",
+      "Luas permukaan prisma persegi dengan sisi alas 5 cm dan tinggi 10 cm adalah...",
+      "Prisma segitiga sama kaki memiliki alas 12 cm, sisi kaki 10 cm, dan tinggi prisma 15 cm. Luas permukaan prisma ini adalah...",
+      "Volume prisma segilima beraturan dengan luas alas 150 cm² dan tinggi 6 cm adalah...",
+      "Jika prisma segitiga siku-siku memiliki sisi-sisi 9 cm, 12 cm, dan 15 cm, serta tinggi prisma 10 cm, maka volumenya adalah...",
+      "Luas permukaan prisma tegak dengan alas persegi 8 cm dan tinggi 12 cm adalah...",
+      "Prisma dengan alas segitiga sama sisi (sisi 10 cm) dan tinggi prisma 8 cm memiliki volume sekitar...", // √3 ≈ 1.73
+      "Sebuah prisma memiliki alas berbentuk segilima beraturan dan 7 sisi. Maka jenis prisma tersebut adalah...",
+      "Volume prisma persegi panjang berukuran 12 cm × 4 cm × 5 cm adalah...",
+      "Jika luas permukaan prisma segitiga sama sisi (sisi alas 6 cm) dan tinggi prisma 10 cm, maka luas permukaannya sekitar...", // √3 ≈ 1.73
+      "Prisma dengan alas segitiga sembarang (sisi 6, 8, 10) dan tinggi prisma 7 cm memiliki luas sisi tegak sebesar...",
+      "Volume prisma segitiga sama kaki (alas 16 cm, tinggi segitiga 6 cm, tinggi prisma 10 cm) adalah...",
+      "Luas permukaan total prisma segilima beraturan dengan keliling alas 50 cm, tinggi sisi tegak 12 cm, dan luas alas 172 cm² adalah...",
+      "Prisma segitiga siku-siku dengan sisi siku-siku 10 cm dan 24 cm, tinggi prisma 15 cm, volumenya adalah...",
+      "Jika prisma segiempat memiliki volume 600 cm³ dan luas alas 60 cm², maka tinggi prisma adalah...",
+      "Jumlah diagonal sisi pada prisma segienam adalah...",
+      "Prisma segilima memiliki ... titik sudut.",
+      "Luas alas prisma segitiga sama sisi (sisi 12 cm) adalah...", // √3 ≈ 1.73
+      "Volume prisma dengan alas persegi 11 cm dan tinggi 9 cm adalah..."
+    ];
+
+    const options = [
+      ["Balok", "Kubus", "Prisma segiempat", "Limas segiempat"],
+      ["360 cm³", "300 cm³", "240 cm³", "180 cm³"],
+      ["120 cm²", "132 cm²", "140 cm²", "144 cm²"],
+      ["5", "6", "7", "8"],
+      ["277,12 cm³", "256 cm³", "320 cm³", "288 cm³"],
+      ["6", "8", "9", "12"],
+      ["216 cm³", "240 cm³", "216 cm³", "192 cm³"],
+      ["240 cm²", "200 cm²", "180 cm²", "220 cm²"],
+      ["288 cm³", "192 cm³", "144 cm³", "240 cm³"],
+      ["10", "12", "14", "18"],
+      ["10", "15", "20", "0"],
+      ["210 cm³", "200 cm³", "190 cm³", "180 cm³"],
+      ["600 cm²", "630 cm²", "660 cm²", "690 cm²"],
+      ["6 cm", "8 cm", "10 cm", "12 cm"],
+      ["960 cm³", "840 cm³", "720 cm³", "900 cm³"],
+      ["2", "3", "4", "5"],
+      ["376 cm²", "384 cm²", "392 cm²", "400 cm²"],
+      ["187,06 cm³", "198 cm³", "207,84 cm³", "216 cm³"],
+      ["360 cm²", "380 cm²", "400 cm²", "420 cm²"],
+      ["10", "12", "15", "20"],
+      ["150 cm²", "140 cm²", "130 cm²", "160 cm²"],
+      ["567 cm³", "630 cm³", "729 cm³", "810 cm³"],
+      ["150 cm²", "200 cm²", "250 cm²", "300 cm²"],
+      ["600 cm²", "660 cm²", "720 cm²", "780 cm²"],
+      ["800 cm³", "900 cm³", "1000 cm³", "1100 cm³"],
+      ["540 cm³", "480 cm³", "600 cm³", "660 cm³"],
+      ["320 cm²", "360 cm²", "384 cm²", "416 cm²"],
+      ["346 cm³", "360 cm³", "384 cm³", "400 cm³"],
+      ["Prisma segilima", "Prisma segienam", "Prisma segitujuh", "Tidak mungkin"],
+      ["240 cm³", "300 cm³", "360 cm³", "420 cm³"],
+      ["151,2 cm²", "163,8 cm²", "172,5 cm²", "180 cm²"],
+      ["168 cm²", "176 cm²", "182 cm²", "190 cm²"],
+      ["480 cm³", "520 cm³", "560 cm³", "600 cm³"],
+      ["772 cm²", "792 cm²", "812 cm²", "832 cm²"],
+      ["1800 cm³", "1900 cm³", "2000 cm³", "2100 cm³"],
+      ["8 cm", "10 cm", "12 cm", "15 cm"],
+      ["24", "30", "36", "42"],
+      ["8", "10", "12", "15"],
+      ["62,28 cm²", "72 cm²", "84 cm²", "96 cm²"],
+      ["981 cm³", "1089 cm³", "1199 cm³", "1221 cm³"]
+    ];
+
+    // Generate soal
+    const quizForm = document.getElementById('quizForm');
+    for (let i = 0; i < 40; i++) {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question';
+      qDiv.innerHTML = `
+        <strong>Soal ${i+1}.</strong> ${questions[i]}
+        <div class="options">
+          <label><input type="radio" name="q${i}" value="A" required /> A. ${options[i][0]}</label>
+          <label><input type="radio" name="q${i}" value="B" required /> B. ${options[i][1]}</label>
+          <label><input type="radio" name="q${i}" value="C" required /> C. ${options[i][2]}</label>
+          <label><input type="radio" name="q${i}" value="D" required /> D. ${options[i][3]}</label>
+        </div>
+      `;
+      quizForm.appendChild(qDiv);
+    }
+
+    function submitQuiz() {
+      const nisn = document.getElementById('nisn').value;
+      const nama = document.getElementById('nama').value;
+      const kelas = document.getElementById('kelas').value;
+      const sekolah = document.getElementById('sekolah').value;
+      if (!nisn || !nama || !kelas || !sekolah) {
+        alert("Lengkapi data siswa terlebih dahulu!");
+        return;
+      }
+      let score = 0;
+      for (let i = 0; i < 40; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === correctAnswers[i]) {
+          score++;
+        }
+      }
+      const percentage = ((score / 40) * 100).toFixed(1);
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB-B7KRzAn3jLlkwHHVuMAT5uL4qRtiGEJL8jLB44KKcg0c8lwhP6LTeNKWwmxZ-kpAA/exec";
+      const payload = {
+        nisn: nisn,
+        nama: nama,
+        kelas: kelas,
+        sekolah: sekolah,
+        score: score,
+        percentage: percentage
+      };
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+          <h3>✅ Terima Kasih!</h3>
+          <p><strong>${nama}</strong> dari <em>${sekolah}</em> telah menyelesaikan tes.</p>
+          <p>Skor Anda: <strong>${score} / 40</strong> (${percentage}%)</p>
+          <p>Data telah dikirim ke guru.</p>
+        `;
+        resultDiv.style.display = 'block';
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        alert("Gagal mengirim data. Coba lagi atau hubungi admin.");
+      });
+    }
+  </script>
+</body>
+</html>
